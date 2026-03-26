@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Attendance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <main class="app-shell">
+        <section class="hero">
+            <h1>Student Attendance Dashboard</h1>
+            <p>Upload daily attendance Excel files and view live attendance reports.</p>
+        </section>
+
+        <section class="card">
+            <h2>Upload Attendance</h2>
+            <form id="uploadForm" class="upload-form">
+                <label for="attendanceFile" class="file-label">Attendance Excel (.xlsx)</label>
+                <input id="attendanceFile" name="file" type="file" accept=".xlsx" required />
+                <label for="attendanceDate" class="file-label">Attendance Date (optional)</label>
+                <input id="attendanceDate" name="date" type="date" />
+                <button id="uploadBtn" type="submit">Upload File</button>
+            </form>
+            <div id="uploadLoader" class="loader hidden">Uploading file...</div>
+            <p id="uploadMessage" class="message hidden"></p>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Attendance Report</h2>
+                <button id="loadReportBtn" type="button">Load Report</button>
+            </div>
+
+            <div id="reportLoader" class="loader hidden">Loading report...</div>
+            <p id="emptyState" class="empty-state hidden">No attendance data found.</p>
+
+            <section id="analyticsPanel" class="analytics-panel hidden">
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <p class="summary-label">Total Students</p>
+                        <p id="totalStudentsValue" class="summary-value">0</p>
+                    </article>
+                    <article class="summary-card">
+                        <p class="summary-label">Avg Attendance</p>
+                        <p id="avgAttendanceValue" class="summary-value">0.00%</p>
+                    </article>
+                    <article class="summary-card defaulter-card">
+                        <p class="summary-label">Defaulters (&lt;75%)</p>
+                        <p id="defaultersValue" class="summary-value">0</p>
+                    </article>
+                </div>
+
+                <div class="charts-grid">
+                    <article class="chart-card">
+                        <h3>Attendance % by Student</h3>
+                        <canvas id="attendanceBarChart"></canvas>
+                    </article>
+                    <article class="chart-card">
+                        <h3>GOOD vs LOW</h3>
+                        <canvas id="attendancePieChart"></canvas>
+                    </article>
+                </div>
+            </section>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>UID</th>
+                            <th>Name</th>
+                            <th>Present Days</th>
+                            <th>Absent Days</th>
+                            <th>Total Days</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
