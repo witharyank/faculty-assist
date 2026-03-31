@@ -3,27 +3,44 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Faculty Assist | Attendance Dashboard</title>
+    <title>Faculty Assist | Enterprise Attendance Suite</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
 </head>
 <body data-theme="light">
     <div class="bg-blob blob-left" aria-hidden="true"></div>
     <div class="bg-blob blob-right" aria-hidden="true"></div>
+    <div id="particleLayer" class="particle-layer" aria-hidden="true"></div>
 
     <header class="top-nav glass-card">
         <div class="brand-wrap">
             <div class="brand-mark">FA</div>
             <div>
                 <h1>Faculty Assist</h1>
-                <p>Student Attendance Intelligence</p>
+                <p>Enterprise Attendance Intelligence</p>
             </div>
         </div>
 
         <div class="top-actions">
+            <button id="sidebarToggleBtn" type="button" class="btn btn-secondary icon-btn" aria-label="Toggle navigation">☰</button>
             <button id="themeToggleBtn" type="button" class="btn btn-secondary">Switch to Dark</button>
+            <div class="notification-wrap">
+                <button id="notificationBellBtn" type="button" class="btn btn-secondary icon-btn" aria-label="Notifications">
+                    🔔
+                    <span id="notificationCount" class="notification-count hidden">0</span>
+                </button>
+                <div id="notificationPanel" class="notification-panel hidden">
+                    <div class="notification-head">
+                        <strong>Notifications</strong>
+                        <button id="clearNotificationsBtn" type="button" class="btn btn-secondary mini-btn">Clear</button>
+                    </div>
+                    <ul id="notificationList" class="notification-list">
+                        <li class="history-empty">No notifications yet.</li>
+                    </ul>
+                </div>
+            </div>
             <div id="apiStatusBadge" class="api-status pending">
                 <span class="dot" aria-hidden="true"></span>
                 <span id="apiStatusText">Checking API...</span>
@@ -31,241 +48,382 @@
         </div>
     </header>
 
-    <main class="app-shell">
-        <section class="hero">
-            <h2>Attendance Control Center</h2>
-            <p>Upload daily attendance sheets, detect defaulters instantly, and monitor class health with live analytics.</p>
-        </section>
+    <div class="layout-shell">
+        <aside class="sidebar glass-card">
+            <h2>Navigation</h2>
+            <button class="side-link active" data-nav-target="dashboardSection">Dashboard</button>
+            <button class="side-link" data-nav-target="uploadSection">Upload Attendance</button>
+            <button class="side-link" data-nav-target="reportsSection">Reports</button>
+            <button class="side-link" data-nav-target="analyticsSection">Analytics</button>
+            <button class="side-link" data-nav-target="settingsSection">Settings</button>
+        </aside>
 
-        <section class="workspace-grid">
-            <article class="card glass-card">
-                <h3>Upload Attendance</h3>
-                <p class="card-subtext">Use a valid <code>.xlsx</code> file and optionally choose a custom attendance date.</p>
+        <main class="app-shell">
+            <section id="dashboardSection" class="hero">
+                <h2>Attendance Command Center</h2>
+                <p>Professional SaaS-style dashboard with advanced filtering, analytics, alerts, and high-velocity reporting workflows.</p>
+            </section>
 
-                <form id="uploadForm" class="upload-form">
-                    <label for="attendanceFile" class="field-label">Attendance Excel File</label>
-                    <input id="attendanceFile" name="file" type="file" accept=".xlsx" required />
+            <section class="workspace-grid">
+                <article id="uploadSection" class="card glass-card">
+                    <h3>Smart Upload</h3>
+                    <p class="card-subtext">Upload attendance or student master files with drag-drop, progress tracking, and validation.</p>
 
-                    <label for="attendanceDate" class="field-label">Attendance Date (optional)</label>
-                    <input id="attendanceDate" name="date" type="date" />
+                    <form id="uploadForm" class="upload-form">
+                        <label for="uploadTypeSelect" class="field-label">Upload Type</label>
+                        <select id="uploadTypeSelect" class="input-select">
+                            <option value="attendance">Attendance Upload</option>
+                            <option value="students">Student Master Upload</option>
+                        </select>
 
-                    <button id="uploadBtn" type="submit" class="btn btn-primary">Upload File</button>
-                </form>
+                        <label for="attendanceFile" class="field-label">Excel File (.xlsx)</label>
+                        <input id="attendanceFile" name="file" type="file" accept=".xlsx" required />
 
-                <p id="selectedFileMeta" class="muted-text">No file selected.</p>
-                <div id="uploadLoader" class="loader hidden">Uploading attendance data...</div>
-                <p id="uploadMessage" class="message hidden"></p>
+                        <div id="uploadDropzone" class="dropzone" tabindex="0">
+                            <strong>Drag and drop file here</strong>
+                            <span>or click to choose a file</span>
+                        </div>
 
-                <section class="history-panel">
-                    <h4>Recent Uploads</h4>
-                    <ul id="uploadHistoryList" class="history-list">
-                        <li class="history-empty">No uploads yet.</li>
-                    </ul>
-                </section>
-            </article>
+                        <label for="attendanceDate" class="field-label">Attendance Date (optional)</label>
+                        <input id="attendanceDate" name="date" type="date" />
 
-            <article class="card glass-card quick-panel">
-                <h3>Report Controls</h3>
-                <p class="card-subtext">Refresh latest class metrics after uploads to keep charts and report in sync.</p>
+                        <button id="uploadBtn" type="submit" class="btn btn-primary">Upload File</button>
+                    </form>
 
-                <div class="quick-actions">
-                    <button id="loadReportBtn" type="button" class="btn btn-primary">Load Attendance Report</button>
-                    <label class="switch-row" for="autoRefreshToggle">
-                        <input id="autoRefreshToggle" type="checkbox" />
-                        <span>Auto Refresh (60s)</span>
-                    </label>
-                </div>
+                    <p id="selectedFileMeta" class="muted-text">No file selected.</p>
+                    <div id="uploadLoader" class="loader hidden">Uploading attendance data...</div>
+                    <p id="uploadMessage" class="message hidden"></p>
 
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <span>Last Refresh</span>
-                        <strong id="reportUpdatedAt">Not loaded yet</strong>
+                    <div id="uploadProgressWrap" class="progress-wrap hidden">
+                        <div class="progress-track">
+                            <div id="uploadProgressBar" class="progress-bar"></div>
+                        </div>
+                        <span id="uploadProgressText">0%</span>
                     </div>
-                    <div class="quick-stat">
-                        <span>Backend</span>
-                        <strong id="backendHealthText">Awaiting check</strong>
+
+                    <section class="history-panel">
+                        <h4>Recent Uploads</h4>
+                        <ul id="uploadHistoryList" class="history-list">
+                            <li class="history-empty">No uploads yet.</li>
+                        </ul>
+                    </section>
+                </article>
+
+                <article class="card glass-card quick-panel">
+                    <h3>Operational Controls</h3>
+                    <p class="card-subtext">Run report refresh cycles, enable auto sync, and monitor service health in real-time.</p>
+
+                    <div class="quick-actions">
+                        <button id="loadReportBtn" type="button" class="btn btn-primary">Load Attendance Report</button>
+                        <label class="switch-row" for="autoRefreshToggle">
+                            <input id="autoRefreshToggle" type="checkbox" />
+                            <span>Auto Refresh (60s)</span>
+                        </label>
                     </div>
+
+                    <div class="quick-stats">
+                        <div class="quick-stat">
+                            <span>Last Refresh</span>
+                            <strong id="reportUpdatedAt">Not loaded yet</strong>
+                        </div>
+                        <div class="quick-stat">
+                            <span>Backend</span>
+                            <strong id="backendHealthText">Awaiting check</strong>
+                        </div>
+                    </div>
+
+                    <section class="shortcut-panel">
+                        <h4>Keyboard Shortcuts</h4>
+                        <p><kbd>Alt</kbd> + <kbd>R</kbd> Load report</p>
+                        <p><kbd>Alt</kbd> + <kbd>E</kbd> Export CSV</p>
+                        <p><kbd>Alt</kbd> + <kbd>J</kbd> Export JSON</p>
+                        <p><kbd>Alt</kbd> + <kbd>F</kbd> Focus search</p>
+                    </section>
+                </article>
+            </section>
+
+            <section id="reportsSection" class="card glass-card report-card">
+                <div class="card-header">
+                    <h3>Attendance Reports</h3>
+                    <p class="card-subtext">Advanced filtering, sorting, pagination, export actions, and insight-driven monitoring.</p>
                 </div>
 
-                <section class="shortcut-panel">
-                    <h4>Keyboard Shortcuts</h4>
-                    <p><kbd>Alt</kbd> + <kbd>R</kbd> Load report</p>
-                    <p><kbd>Alt</kbd> + <kbd>E</kbd> Export CSV</p>
-                    <p><kbd>Alt</kbd> + <kbd>J</kbd> Export JSON</p>
-                    <p><kbd>Alt</kbd> + <kbd>F</kbd> Focus search</p>
+                <div id="reportLoader" class="loader hidden">Fetching report data...</div>
+                <p id="emptyState" class="empty-state hidden">No attendance data found.</p>
+
+                <section id="skeletonPanel" class="skeleton-panel hidden">
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
                 </section>
-            </article>
-        </section>
 
-        <section class="card glass-card report-card">
-            <div class="card-header">
-                <h3>Attendance Report</h3>
-                <p class="card-subtext">Comprehensive attendance analytics for all registered students.</p>
-            </div>
+                <section id="analyticsPanel" class="analytics-panel hidden">
+                    <div class="summary-grid">
+                        <article class="summary-card">
+                            <p class="summary-label">Total Students</p>
+                            <p id="totalStudentsValue" class="summary-value">0</p>
+                            <canvas id="sparklineTotal" class="sparkline"></canvas>
+                        </article>
+                        <article class="summary-card">
+                            <p class="summary-label">Avg Attendance</p>
+                            <p id="avgAttendanceValue" class="summary-value">0.00%</p>
+                            <canvas id="sparklineAverage" class="sparkline"></canvas>
+                        </article>
+                        <article class="summary-card defaulter-card">
+                            <p class="summary-label">Defaulters (&lt;75%)</p>
+                            <p id="defaultersValue" class="summary-value">0</p>
+                            <canvas id="sparklineDefaulters" class="sparkline"></canvas>
+                        </article>
+                        <article class="summary-card">
+                            <p class="summary-label">Top Performer</p>
+                            <p id="topPerformerValue" class="summary-value">-</p>
+                            <p id="topPerformerTrend" class="trend-chip">→ Stable</p>
+                        </article>
+                        <article class="summary-card">
+                            <p class="summary-label">Class Health</p>
+                            <p id="classHealthValue" class="summary-value">0%</p>
+                            <p id="classHealthTrend" class="trend-chip">→ Stable</p>
+                        </article>
+                        <article class="summary-card">
+                            <p class="summary-label">Good Rate</p>
+                            <p id="goodRateValue" class="summary-value">0%</p>
+                            <canvas id="sparklineGoodRate" class="sparkline"></canvas>
+                        </article>
+                        <article class="summary-card">
+                            <p class="summary-label">Median Attendance</p>
+                            <p id="medianAttendanceValue" class="summary-value">0%</p>
+                        </article>
+                    </div>
 
-            <div id="reportLoader" class="loader hidden">Fetching report data...</div>
-            <p id="emptyState" class="empty-state hidden">No attendance data found.</p>
+                    <div id="analyticsSection" class="charts-grid">
+                        <article class="chart-card">
+                            <h4>Attendance % by Student</h4>
+                            <canvas id="attendanceBarChart"></canvas>
+                        </article>
+                        <article class="chart-card">
+                            <h4>GOOD vs LOW</h4>
+                            <canvas id="attendancePieChart"></canvas>
+                        </article>
+                        <article class="chart-card chart-span">
+                            <h4>Attendance Trend (Snapshot Timeline)</h4>
+                            <canvas id="attendanceTrendChart"></canvas>
+                        </article>
+                    </div>
 
-            <section id="analyticsPanel" class="analytics-panel hidden">
-                <div class="summary-grid">
-                    <article class="summary-card">
-                        <p class="summary-label">Total Students</p>
-                        <p id="totalStudentsValue" class="summary-value">0</p>
+                    <div class="insight-grid">
+                        <article class="insight-card">
+                            <h4>Defaulter Alerts</h4>
+                            <ul id="defaulterAlertList" class="insight-list">
+                                <li class="history-empty">No alerts yet.</li>
+                            </ul>
+                        </article>
+                        <article class="insight-card">
+                            <h4>Smart Insights</h4>
+                            <ul id="smartInsightsList" class="insight-list">
+                                <li class="history-empty">Load report to generate insights.</li>
+                            </ul>
+                        </article>
+                    </div>
+
+                    <article class="heatmap-card">
+                        <h4>Attendance Heatmap (Students vs Days)</h4>
+                        <div class="heatmap-legend" aria-label="Heatmap legend">
+                            <span><i class="legend-dot present"></i>Present</span>
+                            <span><i class="legend-dot absent"></i>Absent</span>
+                            <span><i class="legend-dot nodata"></i>No Data</span>
+                        </div>
+                        <div class="heatmap-scroll">
+                            <div id="attendanceHeatmap" class="heatmap-grid"></div>
+                        </div>
+                        <div id="heatmapTooltip" class="heatmap-tooltip hidden"></div>
                     </article>
-                    <article class="summary-card">
-                        <p class="summary-label">Avg Attendance</p>
-                        <p id="avgAttendanceValue" class="summary-value">0.00%</p>
-                    </article>
-                    <article class="summary-card defaulter-card">
-                        <p class="summary-label">Defaulters (&lt;75%)</p>
-                        <p id="defaultersValue" class="summary-value">0</p>
-                    </article>
-                    <article class="summary-card">
-                        <p class="summary-label">Top Performer</p>
-                        <p id="topPerformerValue" class="summary-value">-</p>
-                    </article>
-                    <article class="summary-card">
-                        <p class="summary-label">Lowest Performer</p>
-                        <p id="lowestPerformerValue" class="summary-value">-</p>
-                    </article>
-                    <article class="summary-card">
-                        <p class="summary-label">Good Rate</p>
-                        <p id="goodRateValue" class="summary-value">0%</p>
-                    </article>
-                    <article class="summary-card">
-                        <p class="summary-label">Median Attendance</p>
-                        <p id="medianAttendanceValue" class="summary-value">0%</p>
-                    </article>
+                </section>
+
+                <section id="tableControls" class="table-controls hidden">
+                    <div class="control-grid">
+                        <label class="control-item" for="searchInput">
+                            <span>Search (UID / Name)</span>
+                            <input id="searchInput" type="text" class="input-text" placeholder="Type to filter..." />
+                        </label>
+
+                        <fieldset class="control-item status-multi">
+                            <span>Status</span>
+                            <label><input id="statusGoodFilter" type="checkbox" checked /> GOOD</label>
+                            <label><input id="statusLowFilter" type="checkbox" checked /> LOW</label>
+                        </fieldset>
+
+                        <label class="control-item" for="sortField">
+                            <span>Sort By</span>
+                            <select id="sortField" class="input-select">
+                                <option value="attendancePercentage">Attendance %</option>
+                                <option value="uid">UID</option>
+                                <option value="name">Name</option>
+                                <option value="presentDays">Present Days</option>
+                                <option value="absentDays">Absent Days</option>
+                                <option value="totalDays">Total Days</option>
+                            </select>
+                        </label>
+
+                        <label class="control-item" for="sortDirection">
+                            <span>Order</span>
+                            <select id="sortDirection" class="input-select">
+                                <option value="desc">Descending</option>
+                                <option value="asc">Ascending</option>
+                            </select>
+                        </label>
+
+                        <label class="control-item range-item" for="minAttendanceFilter">
+                            <span>Min Attendance: <strong id="minAttendanceValue">0%</strong></span>
+                            <input id="minAttendanceFilter" type="range" min="0" max="100" step="1" value="0" />
+                        </label>
+
+                        <label class="control-item" for="rowsPerPage">
+                            <span>Rows Per Page</span>
+                            <select id="rowsPerPage" class="input-select">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="active-filter-row">
+                        <div id="activeFilterChips" class="active-filter-chips">
+                            <span class="history-empty">No active filters.</span>
+                        </div>
+                        <button id="clearAllFiltersBtn" type="button" class="btn btn-secondary">Clear All Filters</button>
+                    </div>
+
+                    <div class="preset-row">
+                        <label class="control-item" for="presetNameInput">
+                            <span>Preset Name</span>
+                            <input id="presetNameInput" type="text" class="input-text" placeholder="e.g. Defaulter Watch" />
+                        </label>
+                        <button id="savePresetBtn" type="button" class="btn btn-secondary">Save Preset</button>
+
+                        <label class="control-item" for="presetSelect">
+                            <span>Saved Presets</span>
+                            <select id="presetSelect" class="input-select">
+                                <option value="">Select preset</option>
+                            </select>
+                        </label>
+                        <button id="applyPresetBtn" type="button" class="btn btn-secondary">Apply Preset</button>
+                        <button id="deletePresetBtn" type="button" class="btn btn-secondary">Delete Preset</button>
+                    </div>
+
+                    <div class="column-toggle-grid">
+                        <label><input type="checkbox" data-column-toggle="uid" checked /> UID</label>
+                        <label><input type="checkbox" data-column-toggle="name" checked /> Name</label>
+                        <label><input type="checkbox" data-column-toggle="presentDays" checked /> Present</label>
+                        <label><input type="checkbox" data-column-toggle="absentDays" checked /> Absent</label>
+                        <label><input type="checkbox" data-column-toggle="totalDays" checked /> Total</label>
+                        <label><input type="checkbox" data-column-toggle="attendancePercentage" checked /> Attendance %</label>
+                        <label><input type="checkbox" data-column-toggle="status" checked /> Status</label>
+                    </div>
+
+                    <div class="table-action-row">
+                        <button id="resetFiltersBtn" type="button" class="btn btn-secondary">Reset Filters</button>
+                        <button id="exportCsvBtn" type="button" class="btn btn-secondary">Export CSV</button>
+                        <button id="exportJsonBtn" type="button" class="btn btn-secondary">Export JSON</button>
+                        <button id="exportPdfBtn" type="button" class="btn btn-secondary">Export PDF</button>
+                        <button id="downloadChartBtn" type="button" class="btn btn-secondary">Chart as Image</button>
+                        <button id="copySummaryBtn" type="button" class="btn btn-secondary">Copy Summary</button>
+                        <button id="previewPrintBtn" type="button" class="btn btn-secondary">Preview Print</button>
+                        <button id="printReportBtn" type="button" class="btn btn-secondary">Print Report</button>
+                    </div>
+                </section>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="col-uid">UID</th>
+                                <th class="col-name">Name</th>
+                                <th class="col-presentDays">Present Days</th>
+                                <th class="col-absentDays">Absent Days</th>
+                                <th class="col-totalDays">Total Days</th>
+                                <th class="col-attendancePercentage">Attendance %</th>
+                                <th class="col-status">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody"></tbody>
+                    </table>
                 </div>
 
-                <div class="charts-grid">
-                    <article class="chart-card">
-                        <h4>Attendance % by Student</h4>
-                        <canvas id="attendanceBarChart"></canvas>
-                    </article>
-                    <article class="chart-card">
-                        <h4>GOOD vs LOW</h4>
-                        <canvas id="attendancePieChart"></canvas>
-                    </article>
+                <div id="paginationControls" class="pagination-controls hidden">
+                    <button id="prevPageBtn" type="button" class="btn btn-secondary">Previous</button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button id="nextPageBtn" type="button" class="btn btn-secondary">Next</button>
                 </div>
             </section>
 
-            <section id="tableControls" class="table-controls hidden">
-                <div class="control-grid">
-                    <label class="control-item" for="searchInput">
-                        <span>Search (UID / Name)</span>
-                        <input id="searchInput" type="text" class="input-text" placeholder="Type to filter..." />
+            <section id="settingsSection" class="card glass-card settings-card">
+                <h3>Settings</h3>
+                <p class="card-subtext">Tune alert threshold and clear local session metadata when needed.</p>
+                <div class="settings-grid">
+                    <label class="control-item" for="thresholdSlider">
+                        <span>Defaulter Threshold: <strong id="thresholdValue">75%</strong></span>
+                        <input id="thresholdSlider" type="range" min="50" max="95" step="1" value="75" />
                     </label>
-
-                    <label class="control-item" for="statusFilter">
-                        <span>Status</span>
-                        <select id="statusFilter" class="input-select">
-                            <option value="ALL">All</option>
-                            <option value="GOOD">GOOD</option>
-                            <option value="LOW">LOW</option>
-                        </select>
+                    <label class="control-item" for="themeColorPicker">
+                        <span>Theme Accent Color</span>
+                        <input id="themeColorPicker" type="color" value="#0f84d8" />
                     </label>
-
-                    <label class="control-item" for="sortField">
-                        <span>Sort By</span>
-                        <select id="sortField" class="input-select">
-                            <option value="attendancePercentage">Attendance %</option>
-                            <option value="uid">UID</option>
-                            <option value="name">Name</option>
-                            <option value="presentDays">Present Days</option>
-                            <option value="absentDays">Absent Days</option>
-                            <option value="totalDays">Total Days</option>
-                        </select>
+                    <label class="switch-row" for="animationsToggle">
+                        <input id="animationsToggle" type="checkbox" checked />
+                        <span>Enable Animations</span>
                     </label>
-
-                    <label class="control-item" for="sortDirection">
-                        <span>Order</span>
-                        <select id="sortDirection" class="input-select">
-                            <option value="desc">Descending</option>
-                            <option value="asc">Ascending</option>
-                        </select>
-                    </label>
-
-                    <label class="control-item range-item" for="minAttendanceFilter">
-                        <span>Min Attendance: <strong id="minAttendanceValue">0%</strong></span>
-                        <input id="minAttendanceFilter" type="range" min="0" max="100" step="1" value="0" />
-                    </label>
-
-                    <label class="control-item" for="rowsPerPage">
-                        <span>Rows Per Page</span>
-                        <select id="rowsPerPage" class="input-select">
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                        </select>
-                    </label>
-                </div>
-
-                <div class="preset-row">
-                    <label class="control-item" for="presetNameInput">
-                        <span>Preset Name</span>
-                        <input id="presetNameInput" type="text" class="input-text" placeholder="e.g. Defaulter Watch" />
-                    </label>
-                    <button id="savePresetBtn" type="button" class="btn btn-secondary">Save Preset</button>
-
-                    <label class="control-item" for="presetSelect">
-                        <span>Saved Presets</span>
-                        <select id="presetSelect" class="input-select">
-                            <option value="">Select preset</option>
-                        </select>
-                    </label>
-                    <button id="applyPresetBtn" type="button" class="btn btn-secondary">Apply Preset</button>
-                    <button id="deletePresetBtn" type="button" class="btn btn-secondary">Delete Preset</button>
-                </div>
-
-                <div class="column-toggle-grid">
-                    <label><input type="checkbox" data-column-toggle="uid" checked /> UID</label>
-                    <label><input type="checkbox" data-column-toggle="name" checked /> Name</label>
-                    <label><input type="checkbox" data-column-toggle="presentDays" checked /> Present</label>
-                    <label><input type="checkbox" data-column-toggle="absentDays" checked /> Absent</label>
-                    <label><input type="checkbox" data-column-toggle="totalDays" checked /> Total</label>
-                    <label><input type="checkbox" data-column-toggle="attendancePercentage" checked /> Attendance %</label>
-                    <label><input type="checkbox" data-column-toggle="status" checked /> Status</label>
-                </div>
-
-                <div class="table-action-row">
-                    <button id="resetFiltersBtn" type="button" class="btn btn-secondary">Reset Filters</button>
-                    <button id="exportCsvBtn" type="button" class="btn btn-secondary">Export CSV</button>
-                    <button id="exportJsonBtn" type="button" class="btn btn-secondary">Export JSON</button>
-                    <button id="copySummaryBtn" type="button" class="btn btn-secondary">Copy Summary</button>
-                    <button id="printReportBtn" type="button" class="btn btn-secondary">Print Report</button>
+                    <button id="clearHistoryBtn" type="button" class="btn btn-secondary">Clear Upload History</button>
                 </div>
             </section>
+        </main>
+    </div>
 
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="col-uid">UID</th>
-                            <th class="col-name">Name</th>
-                            <th class="col-presentDays">Present Days</th>
-                            <th class="col-absentDays">Absent Days</th>
-                            <th class="col-totalDays">Total Days</th>
-                            <th class="col-attendancePercentage">Attendance %</th>
-                            <th class="col-status">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportTableBody"></tbody>
-                </table>
+    <div id="studentModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop" data-close-modal="true"></div>
+        <div class="modal-card glass-card">
+            <div class="modal-head">
+                <h3 id="modalStudentTitle">Student Details</h3>
+                <button id="closeStudentModalBtn" type="button" class="btn btn-secondary mini-btn">Close</button>
             </div>
+            <div class="modal-grid">
+                <div class="quick-stat">
+                    <span>Status</span>
+                    <strong id="modalStudentStatus">-</strong>
+                </div>
+                <div class="quick-stat">
+                    <span>Trend</span>
+                    <strong id="modalStudentTrend">-</strong>
+                </div>
+                <div class="quick-stat">
+                    <span>Risk Level</span>
+                    <strong id="modalStudentRisk">-</strong>
+                </div>
+            </div>
+            <canvas id="studentHistoryChart"></canvas>
+        </div>
+    </div>
 
-            <div id="paginationControls" class="pagination-controls hidden">
-                <button id="prevPageBtn" type="button" class="btn btn-secondary">Previous</button>
-                <span id="pageInfo">Page 1 of 1</span>
-                <button id="nextPageBtn" type="button" class="btn btn-secondary">Next</button>
+    <div id="printPreviewModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop" data-close-print-preview="true"></div>
+        <div class="modal-card glass-card">
+            <div class="modal-head">
+                <h3>Print Preview</h3>
+                <button id="closePrintPreviewBtn" type="button" class="btn btn-secondary mini-btn">Close</button>
             </div>
-        </section>
-    </main>
+            <p class="card-subtext">This preview includes current filters and visible columns.</p>
+            <div id="printPreviewContent" class="print-preview-content"></div>
+            <button id="printNowBtn" type="button" class="btn btn-primary">Print Now</button>
+        </div>
+    </div>
 
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
